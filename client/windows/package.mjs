@@ -69,6 +69,10 @@ function uninstall(subdir = '') {
 }
 writeFileSync('dist/uninstall.nsh', uninstall().join('\n') + '\n')
 const flag = windows ? '/' : '-'
-execFileSync('makensis', [flag + 'INPUTCHARSET', 'UTF8', flag + 'DAPP_VERSION=' + version, 'windows/setup.nsi'], {
-  stdio: 'inherit',
-})
+execFileSync(
+  'makensis',
+  [flag + 'INPUTCHARSET', 'UTF8', flag + 'DAPP_VERSION=' + version, 'windows/setup.nsi'],
+  {
+    stdio: 'inherit',
+  },
+)
