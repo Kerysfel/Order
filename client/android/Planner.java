@@ -84,6 +84,16 @@ public final class Planner extends Activity {
     private final class Device {
         @JavascriptInterface public String send(String name, String data) {
             switch (name) {
+                case "theme":
+                    runOnUiThread(() -> {
+                        boolean dark = data.equals("dark");
+                        ((FrameLayout)web.getParent()).setBackgroundColor(
+                            dark ? Color.rgb(20,25,35) : Color.rgb(245,247,251));
+                        int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                        getWindow().getInsetsController().setSystemBarsAppearance(dark ? 0 : light,light);
+                    });
+                    break;
                 case "export":
                     runOnUiThread(() -> {
                         pending = data;

@@ -6,7 +6,7 @@ interface Alarm {
   title: string
   at: number
 }
-type Command = 'load' | 'save' | 'reminders' | 'permission' | 'export' | 'copy'
+type Command = 'load' | 'save' | 'reminders' | 'permission' | 'export' | 'copy' | 'theme'
 interface Bridge {
   send: (name: Command, data: string) => Promise<string> | string
 }

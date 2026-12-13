@@ -61,7 +61,7 @@ final class PlannerController: UIViewController, WKNavigationDelegate, WKScriptM
         browser.scrollView.contentInsetAdjustmentBehavior = .never
         browser.scrollView.bounces = false
         browser.isOpaque = false
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = UIColor(red: 245/255, green: 247/255, blue: 251/255, alpha: 1)
         browser.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(browser)
         NSLayoutConstraint.activate([
@@ -127,6 +127,13 @@ final class PlannerController: UIViewController, WKNavigationDelegate, WKScriptM
                     replyHandler(try await store.load(), nil)
                     return
                 case "save": try await store.save(data)
+                case "theme":
+                    let dark = data == "dark"
+                    overrideUserInterfaceStyle = dark ? .dark : .light
+                    view.backgroundColor = dark
+                        ? UIColor(red: 20/255, green: 25/255, blue: 35/255, alpha: 1)
+                        : UIColor(red: 245/255, green: 247/255, blue: 251/255, alpha: 1)
+                    setNeedsStatusBarAppearanceUpdate()
                 case "permission":
                     let result = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
                     replyHandler(result ? "ok" : "denied", nil)

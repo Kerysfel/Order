@@ -267,6 +267,7 @@ function App({ initial }: { initial: Snapshot }) {
       document.documentElement.dataset.mode = dark ? 'dark' : 'light'
       document.documentElement.dataset.accent = accent
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#141923' : '#F5F7FB')
+      if (installed && !window.planner) send('theme', dark ? 'dark' : 'light').catch(report)
     }
     applyTheme()
     media.addEventListener('change', applyTheme)
@@ -362,7 +363,8 @@ function App({ initial }: { initial: Snapshot }) {
             <input
               ref={search}
               type="search"
-              placeholder="Поиск по задачам и заметкам"
+              placeholder="Поиск задач и заметок"
+              aria-label="Поиск по задачам и заметкам"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value)
@@ -899,5 +901,5 @@ load()
       </section>,
     ),
   )
-if (location.protocol === 'https:' && !installed && 'serviceWorker' in navigator)
+if (isSecureContext && !installed && 'serviceWorker' in navigator)
   navigator.serviceWorker.register('./sw.js')

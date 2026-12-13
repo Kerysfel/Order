@@ -55,10 +55,8 @@ test('projects, editing, search, trash and restore', async ({ page }, info) => {
   await button(page, 'Завершить: Подъём').click()
   await expect(row).toHaveCount(2)
   await expect(page.getByText('0/1')).toBeVisible()
-  await page
-    .locator('.grip')
-    .last()
-    .evaluate((el: HTMLElement) => el.click())
+  if (info.project.name === 'desktop') await row.last().click()
+  else await page.locator('.grip').last().tap()
   await button(page, 'Действия').click()
   await button(page, 'В корзину').click()
   await expect(row).toHaveCount(1)
@@ -107,7 +105,17 @@ test('date navigation, themes, project archive and duplicate-safe import', async
   await expect(button(page, 'Импортировать')).toBeDisabled()
 })
 test('keyboard selection, inline creation and drag', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop')
+  if (info.project.name !== 'desktop') {
+    await quick(page, 'Первая')
+    await quick(page, 'Вторая')
+    await page.locator('.grip').first().tap()
+    await page.locator('.grip').last().tap()
+    await expect(page.getByText('Выбрано: 2')).toBeVisible()
+    await button(page, 'Действия').tap()
+    await button(page, 'Завершить').tap()
+    await expect(page.getByText('Выполнено 2 из 2')).toBeVisible()
+    return
+  }
   for (const name of ['Первая', 'Последняя']) await quick(page, name)
   await page.getByText('Первая', { exact: true }).click()
   await page.keyboard.press('Control+n')
@@ -129,4 +137,23 @@ test('keyboard selection, inline creation and drag', async ({ page }, info) => {
   await expect(page.getByText('Выбрано: 3')).toBeVisible()
   await page.keyboard.press('Delete')
   await expect(list).toHaveCount(0)
+})
+
+test('compact header and offline restart', async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 760 })
+  const search = page.getByRole('searchbox')
+  const fits = await search.evaluate((el: HTMLInputElement) => {
+    const canvas = document.createElement('canvas').getContext('2d')!
+    const style = getComputedStyle(el, '::placeholder')
+    canvas.font = style.fontSize + ' ' + style.fontFamily
+    return canvas.measureText(el.placeholder).width <= el.clientWidth
+  })
+  expect(fits).toBe(true)
+  await quick(page, 'Без сети')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByText('Без сети')).toBeVisible()
 })
