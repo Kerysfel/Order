@@ -1,0 +1,46 @@
+name: Windows installer
+on:
+  push:
+    paths: ['client/**', '.github/workflows/windows.yml']
+    branches-ignore: [gh-pages]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - name: Build installer
+        run: |
+          $env:Path += ";${env:ProgramFiles(x86)}\NSIS"
+          if (!(Get-Command makensis -ErrorAction SilentlyContinue)) {
+            choco install nsis -y --no-progress
+          }
+          npm run windows
+      - name: Test installation and local data after restart
+        run: |
+          $setup = (Get-ChildItem dist/*Windows-x64.exe).FullName
+          $result = Start-Process -FilePath $setup -ArgumentList /S -PassThru -Wait
+          if ($result.ExitCode -ne 0) { throw "Installer exit code $($result.ExitCode)" }
+          node tests/windows.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Poryadok-Windows-x64
+          path: |
+            client/dist/*Windows-x64.exe
+            client/dist/windows*.png
+          retention-days: 7
