@@ -14,10 +14,10 @@ jobs:
       run:
         working-directory: client
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
@@ -37,7 +37,7 @@ jobs:
           $result = Start-Process -FilePath $setup -ArgumentList /S -PassThru -Wait
           if ($result.ExitCode -ne 0) { throw "Installer exit code $($result.ExitCode)" }
           node tests/windows.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Poryadok-Windows-x64
           path: |
