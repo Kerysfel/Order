@@ -1,0 +1,34 @@
+{
+  "name": "poryadok",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit && node --test tests/core.test.ts",
+    "test": "npm run check && npm run build && playwright test",
+    "windows": "npm run build && node windows/package.mjs",
+    "ios": "npm run build && bash ios/build.sh",
+    "android": "npm run build && bash android/build.sh"
+  },
+  "dependencies": {
+    "idb": "8.0.4",
+    "lucide-react": "1.91.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electron/get": "5.1.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "png-to-ico": "3.0.2",
+    "prettier": "3.10.2",
+    "resedit": "3.1.1",
+    "sharp": "0.35.6",
+    "typescript": "7.0.2"
+  }
+}
